@@ -77,6 +77,14 @@ XOR-ing against the dummy magic cookie is idempotent, so the port and address wi
 
 ### Media Failure
 
+A video call can stay connected while the picture freezes. To find out where the video stops, call `getStats()` twice during the freeze. Allow enough time for several frames to arrive and compare the same video [`inbound-rtp` report](https://www.w3.org/TR/webrtc-stats/#dom-rtcinboundrtpstreamstats) in both samples.
+
+If `bytesReceived` stops increasing, check whether the sender is still sending video. If bytes keep arriving, how many complete frames did you receive? A single missing packet can leave a frame incomplete. Compare the change in `framesReceived` with the change in `framesDecoded`. Even a complete frame can depend on an earlier frame the decoder never received. The receiver may have to [ask for a new keyframe](#network-latency).
+
+If `framesDecoded` keeps increasing, check that the video element is playing the right track. You can use [`requestVideoFrameCallback()`](#actual-video-time-in-browser) to follow the frames the browser submits for composition. Remember to register another callback after each frame.
+
+A [freeze](https://www.w3.org/TR/webrtc-stats/#dom-rtcinboundrtpstreamstats-freezecount) is measured between two rendered frames. While you are waiting for the second frame, `freezeCount` can still be zero.
+
 ### Data Failure
 
 ## Tools of the trade
